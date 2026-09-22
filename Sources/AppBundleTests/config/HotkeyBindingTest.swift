@@ -1,4 +1,5 @@
 @testable import AppBundle
+import Carbon
 import Common
 import XCTest
 
@@ -48,5 +49,10 @@ final class HotkeyBindingTest: XCTestCase {
             CGEventFlags([.maskShiftL, .maskControl, .maskCommandR, .maskSecondaryFn]).toString(),
             "ctrl-fn-lshift-rcmd",
         )
+    }
+
+    func testSymbolKeyMapIncludesAllFunctionKeys() {
+        assertEquals(baseKeyCodeMap[kVK_F19], "f19")
+        assertEquals(baseKeyCodeMap[kVK_F20], "f20")
     }
 }

@@ -26,6 +26,7 @@ let baseKeyCodeMap = [
     kVK_F17: "f17",
     kVK_F18: "f18",
     kVK_F19: "f19",
+    kVK_F20: "f20",
 
     kVK_Space: "space",
     kVK_Escape: "esc",
@@ -72,11 +73,12 @@ private func keyCodeToString(_ keyCode: UInt16) -> String? {
     var rawLayoutData = unsafe TISGetInputSourceProperty(currentKeyboard, kTISPropertyUnicodeKeyLayoutData)
 
     if unsafe rawLayoutData == nil {
-        currentKeyboard = unsafe TISCopyCurrentASCIICapableKeyboardLayoutInputSource().takeUnretainedValue()
+        currentKeyboard = unsafe TISCopyCurrentASCIICapableKeyboardLayoutInputSource().takeRetainedValue()
         unsafe rawLayoutData = TISGetInputSourceProperty(currentKeyboard, kTISPropertyUnicodeKeyLayoutData)
     }
 
     // Get the layout
+    guard let rawLayoutData = unsafe rawLayoutData else { return nil }
     let layoutData = unsafe unsafeBitCast(rawLayoutData, to: CFData.self)
     let layout: UnsafePointer<UCKeyboardLayout> = unsafe unsafeBitCast(CFDataGetBytePtr(layoutData), to: UnsafePointer<UCKeyboardLayout>.self)
 
