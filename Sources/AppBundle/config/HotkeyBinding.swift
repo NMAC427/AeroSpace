@@ -7,7 +7,7 @@ import Foundation
 
 @MainActor func resetHotKeys() {
     hotkeys = [:]
-    keyboardMonitor = KeyboardMonitor() { event in
+    guard let monitor = KeyboardMonitor(handler: { event in
         let modifiersMask = CGEventFlags([
             .maskShiftL, .maskShiftR,
             .maskControlL, .maskControlR,
@@ -34,7 +34,10 @@ import Foundation
 
         handler()
         return true
+    }) else {
+        return dieT("Failed to create the global keyboard event tap after Accessibility permission was granted")
     }
+    keyboardMonitor = monitor
 }
 
 @MainActor var activeMode: String? = mainModeId
