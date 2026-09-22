@@ -1,4 +1,5 @@
 @testable import AppBundle
+import Carbon
 import Common
 import XCTest
 
@@ -13,14 +14,14 @@ final class HotkeyBindingTest: XCTestCase {
     func testExpandCGEventFlagsVariants() {
         assertEquals(
             Set(
-                CGEventFlags([.maskShift, .maskCommand])
+                CGEventFlags([.maskShift])
                     .expandVariants(),
             ),
             Set([
-                CGEventFlags([.maskShiftL, .maskCommandL]),
-                CGEventFlags([.maskShiftL, .maskCommandR]),
-                CGEventFlags([.maskShiftR, .maskCommandL]),
-                CGEventFlags([.maskShiftR, .maskCommandR]),
+                CGEventFlags([.maskShift]),
+                CGEventFlags([.maskShiftL]),
+                CGEventFlags([.maskShiftR]),
+                CGEventFlags([.maskShiftL, .maskShiftR]),
             ]),
         )
 
@@ -30,9 +31,16 @@ final class HotkeyBindingTest: XCTestCase {
                     .expandVariants(),
             ),
             Set([
+                CGEventFlags([.maskAlphaShift, .maskControl]),
                 CGEventFlags([.maskAlphaShift, .maskControlL]),
                 CGEventFlags([.maskAlphaShift, .maskControlR]),
+                CGEventFlags([.maskAlphaShift, .maskControlL, .maskControlR]),
             ]),
+        )
+
+        assertEquals(
+            CGEventFlags([.maskAlternateL, .maskAlternateR]).expandVariants(),
+            [CGEventFlags([.maskAlternateL, .maskAlternateR])],
         )
     }
 
@@ -41,5 +49,10 @@ final class HotkeyBindingTest: XCTestCase {
             CGEventFlags([.maskShiftL, .maskControl, .maskCommandR, .maskSecondaryFn]).toString(),
             "ctrl-fn-lshift-rcmd",
         )
+    }
+
+    func testSymbolKeyMapIncludesAllFunctionKeys() {
+        assertEquals(baseKeyCodeMap[kVK_F19], "f19")
+        assertEquals(baseKeyCodeMap[kVK_F20], "f20")
     }
 }
