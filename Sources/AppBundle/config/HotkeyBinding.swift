@@ -47,6 +47,11 @@ import Foundation
 
     for binding in targetBindings {
         let action: () -> Void = {
+            guard let activeMode else { return }
+            broadcastEvent(.bindingTriggered(
+                mode: activeMode,
+                binding: binding.hotkey.description,
+            ))
             Task.startUnstructured {
                 try await runLightSession(.hotkeyBinding, .checkServerIsEnabledOrDie()) { () throws in
                     _ = await binding.commands.run(.defaultEnv, .emptyStdin)
@@ -88,11 +93,22 @@ extension CGEventFlags {
         var variants: [CGEventFlags] = [base]
 
         func expand(current: [CGEventFlags], left: CGEventFlags, right: CGEventFlags, either: CGEventFlags) -> [CGEventFlags] {
-            if contains(left) { return current.map { $0.union(left) } }
-            if contains(right) { return current.map { $0.union(right) } }
+            let containsLeft = contains(left)
+            let containsRight = contains(right)
+            if containsLeft || containsRight {
+                var required: CGEventFlags = []
+                if containsLeft { required.formUnion(left) }
+                if containsRight { required.formUnion(right) }
+                return current.map { $0.union(required) }
+            }
             if contains(either) {
                 return current.flatMap { base in
-                    [base.union(left), base.union(right)]
+                    [
+                        base.union(either),
+                        base.union(left),
+                        base.union(right),
+                        base.union(left).union(right),
+                    ]
                 }
             }
             return current
